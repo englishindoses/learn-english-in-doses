@@ -23,7 +23,7 @@ All applied 6 August 2026, checked against the live pages. Both docs now live in
 
 ## 2. Page fixes found during the audit
 
-- [x] **Advanced noun phrases sequence.** Removed the Generic vs. Specific Reference with Articles lesson. Built `abstract-quantifiers.html` and placed it after Compound Nouns — Part 2, before the planned Nominalisation lesson. Updated navigation and regenerated the website lesson catalogue. Done 22 October 2026.
+- [x] **Advanced noun phrases sequence.** Removed the Generic vs. Specific Reference with Articles lesson. Built `advanced-quantifiers.html` and placed it after Compound Nouns — Part 2, before the planned Nominalisation lesson. Updated navigation and regenerated the website lesson catalogue. Done 22 October 2026.
   - Revised as **Advanced Quantifiers** on 27 October 2026: simplified explanations and objectives, corrected forms and highlighting, and rewrote quiz wording and feedback. Removed Important notes and recorded the note preference in the advanced content guidelines. Restored the user's three requested sections: quantifiers and meanings, common natural collocations, and nuance. Excluded “to some degree / extent” throughout.
 
 - [x] `grammar/advanced/adverb-position.html:24` — remove the `button-shine.css` link (404). Done 6 Aug 2026.
