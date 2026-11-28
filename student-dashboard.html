@@ -120,8 +120,12 @@
 
       <!-- Progress content -->
       <div id="progress-content" hidden>
-        <section class="progress-card dashboard-lessons-card">
-          <h2>Your lessons</h2>
+        <section class="progress-card dashboard-lessons-card" aria-labelledby="dashboard-lessons-heading">
+          <h2 id="dashboard-lessons-heading">My Lessons</h2>
+          <p>
+            <span id="dashboard-assignment-empty">You have no assigned lessons yet.</span>
+            <a id="dashboard-assignment-hb" href="students/hb/index.html" hidden>View your personal lessons</a>
+          </p>
           <p id="dashboard-lessons-intro">Choose a course below to get started. Your lessons will appear here as you practise.</p>
           <div id="dashboard-lessons"></div>
         </section>
@@ -248,6 +252,6 @@
   <script src="js/core.js" defer></script>
   <script src="js/progress-tracking-module.js" defer></script>
   <script src="js/my-progress.js?v=20261019-dashboard" defer></script>
-  <script src="js/student-dashboard.js" defer></script>
+  <script src="js/student-dashboard.js?v=assigned-lessons" defer></script>
 </body>
 </html>

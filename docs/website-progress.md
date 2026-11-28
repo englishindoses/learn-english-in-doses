@@ -6,7 +6,7 @@ The lesson website saves progress for signed-in students. The Extra Practice app
 
 `student-dashboard.html` is the landing page after Google or username sign-in. Home always opens the public homepage, even when already signed in, and opening a lesson keeps that lesson open. **My Dashboard** is available in the account menu. `js/student-dashboard.js` adds the confirmed student's greeting and started lessons, while `js/my-progress.js` supplies the shared progress and continuation sections.
 
-New students can browse five public courses immediately, with no UID mapping required. No other student's private lesson folder is assigned or advertised. Individual course assignments can be added later when the student's Firebase UID exists. The dashboard is hidden until an account is confirmed; signing out clears its student content.
+New students can browse five public courses immediately. My Lessons shows personal course links for assigned accounts and an empty state for other students. The dashboard is hidden until an account is confirmed; signing out clears its student content.
 
 The dashboard uses the available screen width, with progress cards, a continuation panel and a responsive course grid. Its layout is in `css/student-dashboard.css`, scoped to `body.student-dashboard`. Keep lesson widths in the existing stylesheets and footer rules in `css/footer.css`; do not add inline styling to dashboard HTML.
 
@@ -71,4 +71,4 @@ The DOM tests execute the real lesson scripts and page initialisers, check answe
 
 `js/student-lessons.js` reads the authored links marked with `data-lesson-status` inside `#student-lesson-list` and matches them to the generated catalogue. New student pages can reuse this markup, script and `css/student-dashboard.css`; supply that student's own lesson links. Keep pages unlisted with `noindex, nofollow`. HTML lessons link back to their folder's `index.html`.
 
-The URL does not identify an account or load another student's records. Progress always belongs to the confirmed signed-in account. HB does not yet have an account UID, so no account mapping or automatic personal-page redirect is configured. The existing public homepage and default dashboard behaviour remain unchanged.
+The URL does not identify an account or load another student's records. Progress always belongs to the confirmed signed-in account. The dashboard compares the confirmed Firebase UID's SHA-256 hash with the HB assignment in `js/student-dashboard.js` and shows the course link on a match. This controls dashboard visibility. The static lesson and worksheet URLs remain publicly accessible.
