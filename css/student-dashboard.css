@@ -348,6 +348,10 @@
   overflow-wrap: anywhere;
 }
 
+.student-dashboard #student-lesson-list .activity-title {
+  display: inline;
+}
+
 .student-dashboard .lesson-completion-check {
   display: inline-grid;
   place-items: center;
