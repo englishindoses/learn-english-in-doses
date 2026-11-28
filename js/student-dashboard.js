@@ -39,9 +39,6 @@ document.addEventListener('DOMContentLoaded', function () {
     container.replaceChildren();
     if (!summary.uid) return;
     const lessons = summary.lessons.filter(l => l.started);
-    document.getElementById('dashboard-lessons-intro').textContent = lessons.length ?
-      'Pick up a lesson you have started, or explore another course below.' :
-      'Choose a course below to get started. Your lessons will appear here as you practise.';
     const list = document.createElement('ul'); list.className = 'activity-list';
     for (const lesson of lessons) {
       const item = document.createElement('li'); item.className = 'activity-item';

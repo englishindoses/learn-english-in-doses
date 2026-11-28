@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', function () {
     checkbox.addEventListener('change', () => progress.setLessonCompletion(path, checkbox.checked));
     control.append(checkbox);
     link.before(control);
-    return { status, path, lesson, checkbox, control };
+    return { status, path, lesson, checkbox, control, link };
   });
   const text = (id, value) => { document.getElementById(id).textContent = value; };
 
@@ -32,7 +32,8 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('progress-content').hidden = !ready;
     document.getElementById('no-progress-message').hidden = signedIn || summary.status === 'loading';
 
-    const units = entries.map(({ status, path, lesson, checkbox, control }) => {
+    const units = entries.map(({ status, path, lesson, checkbox, control, link }) => {
+      link.removeAttribute('aria-current');
       const state = summary.lessons.find(item => item.path === path);
       const complete = Boolean(state?.complete ?? progress.getLessonCompletion(path));
       checkbox.checked = ready && complete;
@@ -45,9 +46,12 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     const continuation = document.getElementById('continue-learning');
     continuation.replaceChildren();
+    continuation.hidden = true;
     if (!ready) return;
     const completed = units.filter(unit => unit.complete).length;
-    text('course-percentage', `${units.length ? Math.round(completed / units.length * 100) : 0}%`);
+    const meter = document.getElementById('course-percentage');
+    meter.max = units.length || 1;
+    meter.value = completed;
     text('course-lessons', `${completed}/${units.length}`);
     const lessons = units.filter(unit => unit.lesson).map(({ lesson, state, complete }) => ({
       ...lesson, done: state?.done || 0, started: Boolean(state?.started), complete,
@@ -61,6 +65,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!next) return;
     const heading = document.createElement('h2');
     const readyToRevise = lessons.every(lesson => lesson.complete);
+    if (!readyToRevise) entries.find(entry => entry.path === next.path)?.link.setAttribute('aria-current', 'true');
     heading.textContent = readyToRevise ? 'Ready to revise?' : 'Your next lesson';
     const description = document.createElement('p');
     description.textContent = next.title;
@@ -69,6 +74,7 @@ document.addEventListener('DOMContentLoaded', function () {
     link.href = new URL(next.path, root).href;
     link.textContent = readyToRevise ? 'Revise this lesson' : next.started ? 'Continue lesson' : 'Start lesson';
     continuation.append(heading, description, link);
+    continuation.hidden = false;
   }
 
   progress.subscribe(render);

@@ -175,12 +175,16 @@ test('student dashboard welcomes a new account and shows public courses', async 
     result.w.WebsiteStudent = { firstName: 'Sam' };
     result.w.document.dispatchEvent(new result.w.CustomEvent('websiteAccountChanged'));
     assert.equal(result.w.document.getElementById('dashboard-greeting').textContent, 'Welcome, Sam!');
-    assert.match(result.w.document.getElementById('dashboard-lessons-intro').textContent, /Choose a course/);
+    const lessonOptions = result.w.document.getElementById('dashboard-assignment-empty');
+    assert.equal(lessonOptions.hidden, false);
+    assert.deepEqual([...lessonOptions.querySelectorAll('a')].map(link => link.getAttribute('href')),
+      ['#explore-courses', 'booking-page.html']);
     assert.equal(result.w.document.querySelectorAll('.landing-paths-grid a').length, 5);
     assert.equal(result.w.document.querySelector('#dashboard-lessons a[href*="students/"]'), null);
     const lesson = result.w.WebsiteLessonCatalog.find(l => l.path === 'grammar/beginner/adverbs-of-frequency.html');
     result.p.record(lesson.path, lesson.activities[0].id, { answers: {}, answered: 1, completed: false });
     assert.match(result.w.document.getElementById('dashboard-lessons').textContent, /Adverbs of Frequency/);
+    assert.equal(lessonOptions.hidden, false);
     assert.match(result.w.document.getElementById('continue-learning').textContent, /Continue this lesson/);
     await result.p.activate(null, null);
     assert.equal(result.w.document.getElementById('progress-content').hidden, true);
@@ -250,6 +254,8 @@ test('HB landing lists every lesson before sign-in and clears account progress o
     const doc = w.document;
     assert.equal(doc.querySelectorAll('#student-lesson-list .activity-title').length, 7);
     assert.equal(doc.getElementById('course-lessons').textContent, '0/7');
+    assert.equal(doc.getElementById('course-percentage').value, 0);
+    assert.equal(doc.getElementById('course-percentage').max, 7);
     assert.equal(doc.getElementById('progress-content').hidden, false);
     assert.ok(doc.querySelector('#continue-learning a').href.endsWith('/students/hb/3-unit1-practice.html'));
     const lesson = w.WebsiteLessonCatalog.find(l => l.path === 'students/hb/3-unit1-practice.html');
@@ -257,6 +263,8 @@ test('HB landing lists every lesson before sign-in and clears account progress o
       answers: {}, answered: activity.total, total: activity.total, completed: true, score: activity.total,
     });
     assert.equal(doc.getElementById('course-lessons').textContent, '1/7');
+    assert.equal(doc.getElementById('course-percentage').value, 1);
+    assert.ok(doc.querySelector('#student-lesson-list [aria-current]').href.endsWith('/students/hb/4-past-simple.html'));
     assert.ok(doc.querySelector('#continue-learning a').href.endsWith('/students/hb/4-past-simple.html'));
     await p.activate(null, null);
     assert.equal(doc.getElementById('progress-content').hidden, true);
@@ -264,6 +272,7 @@ test('HB landing lists every lesson before sign-in and clears account progress o
     assert.equal(doc.querySelectorAll('#student-lesson-list .activity-title').length, 7);
     assert.ok([...doc.querySelectorAll('[data-lesson-status]')].every(n => n.textContent === 'Log in to save your progress.'));
     assert.equal(doc.querySelector('#continue-learning a'), null);
+    assert.equal(doc.querySelector('#student-lesson-list [aria-current]'), null);
     assert.deepEqual(result.errors, []);
   } finally { result.dom.window.close(); }
 });
