@@ -5,7 +5,7 @@
   'use strict';
   const clone = value => JSON.parse(JSON.stringify(value));
   const empty = () => ({ version: 2, epoch: 0, lessons: {}, days: [], last: null });
-  const blankQueue = epoch => ({ epoch, activities: {}, completions: {}, days: [], last: null });
+  const blankQueue = epoch => ({ epoch, activities: {}, completions: {}, completionOverrides: {}, days: [], last: null });
   const listeners = new Set();
   let uid = null, data = empty(), queue = blankQueue(0), transport = null;
   let generation = 0, timer = null, unsubscribe = null, saving = false, loaded = false;
@@ -57,6 +57,10 @@
       const lesson = out.lessons[path] || { activities: {} };
       out.lessons[path] = { ...lesson, completedAt: Math.max(lesson.completedAt || 0, at) };
     }
+    for (const [path, complete] of Object.entries(changes.completionOverrides || {})) {
+      const lesson = out.lessons[path] || { activities: {} };
+      out.lessons[path] = { ...lesson, completionOverride: complete };
+    }
     out.days = [...new Set([...out.days, ...(changes.days || [])])].sort();
     if (changes.last && (!out.last || changes.last.at >= out.last.at)) out.last = clone(changes.last);
     return out;
@@ -69,7 +73,7 @@
     catch { storageBlocked = true; }
   }
   function emit() { for (const fn of listeners) fn(); }
-  function pending() { return Object.keys(queue.completions || {}).length > 0 || Object.keys(queue.activities).length > 0 || queue.days.length > 0 || Boolean(queue.last); }
+  function pending() { return Object.keys(queue.completions || {}).length > 0 || Object.keys(queue.completionOverrides || {}).length > 0 || Object.keys(queue.activities).length > 0 || queue.days.length > 0 || Boolean(queue.last); }
   function schedule() {
     clearTimeout(timer);
     if (uid && loaded && pending()) timer = setTimeout(() => flush(), 700);
@@ -138,8 +142,19 @@
     if (!uid || !loaded || !(global.WebsiteLessonCatalog || []).some(l => l.path === path)) return;
     queue.completions ||= {};
     queue.completions[path] = Date.now();
+    if (data.lessons[path]?.completionOverride === false) {
+      queue.completionOverrides ||= {};
+      queue.completionOverrides[path] = true;
+    }
     queue.days = [...new Set([...queue.days, day()])];
     queue.last = { path, at: Date.now() };
+    data = merge(data, queue); status = 'pending'; persist(); emit(); schedule();
+  }
+
+  function setLessonCompletion(path, complete) {
+    if (!uid || !loaded || !path.startsWith('students/') || typeof complete !== 'boolean') return;
+    queue.completionOverrides ||= {};
+    queue.completionOverrides[path] = complete;
     data = merge(data, queue); status = 'pending'; persist(); emit(); schedule();
   }
 
@@ -173,6 +188,9 @@
         for (const [path, at] of Object.entries(batch.completions || {})) {
           if (queue.completions?.[path] === at) delete queue.completions[path];
         }
+        for (const [path, complete] of Object.entries(batch.completionOverrides || {})) {
+          if (queue.completionOverrides?.[path] === complete) delete queue.completionOverrides[path];
+        }
         queue.days = queue.days.filter(d => !batch.days.includes(d));
         if (JSON.stringify(queue.last) === JSON.stringify(batch.last)) queue.last = null;
       }
@@ -189,8 +207,9 @@
     const catalog = (global.WebsiteLessonCatalog || []).filter(l => !l.path.startsWith('students/') || data.lessons[l.path]);
     let completed = 0, activities = 0, totalActivities = 0;
     const lessons = catalog.map(lesson => {
-      const done = lesson.activities.filter(a => data.lessons[lesson.path]?.activities?.[a.id]?.completed).length;
-      const complete = Boolean(data.lessons[lesson.path]?.completedAt) || (lesson.activities.length > 0 && done === lesson.activities.length);
+      const saved = data.lessons[lesson.path];
+      const done = lesson.activities.filter(a => saved?.activities?.[a.id]?.completed).length;
+      const complete = saved?.completionOverride ?? (Boolean(saved?.completedAt) || (lesson.activities.length > 0 && done === lesson.activities.length));
       if (complete) completed++;
       activities += done; totalActivities += lesson.activities.length;
       return { ...lesson, done, complete, started: Boolean(data.lessons[lesson.path]) };
@@ -238,7 +257,8 @@
     return count;
   }
 
-  global.WebsiteProgress = { activate, record, completeLesson, flush, summary, reset, importLegacy, day, practiceCounts, merge, empty,
+  global.WebsiteProgress = { activate, record, completeLesson, setLessonCompletion, flush, summary, reset, importLegacy, day, practiceCounts, merge, empty,
+    getLessonCompletion: path => data.lessons[path]?.completionOverride,
     getData: () => clone(data), getActivity: (path, id) => clone(data.lessons[path]?.activities?.[id] || null),
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     get signedIn() { return Boolean(uid); } };

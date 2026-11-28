@@ -6,8 +6,18 @@ document.addEventListener('DOMContentLoaded', function () {
   const entries = [...list.querySelectorAll('[data-lesson-status]')].map(status => {
     const link = status.closest('li').querySelector('a');
     const path = decodeURIComponent(new URL(link.href).pathname).slice(root.pathname.length);
-    return { status, lesson: window.WebsiteLessonCatalog.find(lesson => lesson.path === path) };
-  }).filter(entry => entry.lesson);
+    const lesson = window.WebsiteLessonCatalog.find(lesson => lesson.path === path);
+    const control = document.createElement('label');
+    control.className = 'lesson-completion-check';
+    control.hidden = true;
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.setAttribute('aria-label', `Completed: ${link.textContent.trim()}`);
+    checkbox.addEventListener('change', () => progress.setLessonCompletion(path, checkbox.checked));
+    control.append(checkbox);
+    link.before(control);
+    return { status, path, lesson, checkbox, control };
+  });
   const text = (id, value) => { document.getElementById(id).textContent = value; };
 
   function render() {
@@ -22,19 +32,26 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('progress-content').hidden = !ready;
     document.getElementById('no-progress-message').hidden = signedIn || summary.status === 'loading';
 
-    const lessons = entries.map(({ status, lesson }) => {
-      const state = summary.lessons.find(item => item.path === lesson.path);
+    const units = entries.map(({ status, path, lesson, checkbox, control }) => {
+      const state = summary.lessons.find(item => item.path === path);
+      const complete = Boolean(state?.complete ?? progress.getLessonCompletion(path));
+      checkbox.checked = ready && complete;
+      checkbox.disabled = !ready;
+      control.hidden = !ready;
       status.textContent = !signedIn ? 'Log in to save your progress.' : !ready ?
-        'Waiting for your saved progress...' : state?.complete ? 'Completed' :
-        state?.started ? `${state.done} of ${lesson.activities.length} activities completed` : 'Not started';
-      return { ...lesson, done: state?.done || 0, complete: Boolean(state?.complete), started: Boolean(state?.started) };
+        'Waiting for your saved progress...' : complete ? 'Completed' :
+        state?.started ? `${state.done} of ${lesson.activities.length} activities completed` : 'Not completed';
+      return { lesson, state, complete };
     });
     const continuation = document.getElementById('continue-learning');
     continuation.replaceChildren();
     if (!ready) return;
-    const completed = lessons.filter(lesson => lesson.complete).length;
-    text('course-percentage', `${lessons.length ? Math.round(completed / lessons.length * 100) : 0}%`);
-    text('course-lessons', `${completed}/${lessons.length}`);
+    const completed = units.filter(unit => unit.complete).length;
+    text('course-percentage', `${units.length ? Math.round(completed / units.length * 100) : 0}%`);
+    text('course-lessons', `${completed}/${units.length}`);
+    const lessons = units.filter(unit => unit.lesson).map(({ lesson, state, complete }) => ({
+      ...lesson, done: state?.done || 0, started: Boolean(state?.started), complete,
+    }));
     text('course-activities', lessons.reduce((total, lesson) => total + lesson.done, 0));
     text('course-activities-total', `out of ${lessons.reduce((total, lesson) => total + lesson.activities.length, 0)}`);
     text('week-days', summary.week);
@@ -43,13 +60,14 @@ document.addEventListener('DOMContentLoaded', function () {
       lessons.find(lesson => !lesson.complete) || lessons[lessons.length - 1];
     if (!next) return;
     const heading = document.createElement('h2');
-    heading.textContent = completed === lessons.length ? 'Ready to revise?' : 'Your next lesson';
+    const readyToRevise = lessons.every(lesson => lesson.complete);
+    heading.textContent = readyToRevise ? 'Ready to revise?' : 'Your next lesson';
     const description = document.createElement('p');
     description.textContent = next.title;
     const link = document.createElement('a');
     link.className = 'nav-button';
     link.href = new URL(next.path, root).href;
-    link.textContent = completed === lessons.length ? 'Revise this lesson' : next.started ? 'Continue lesson' : 'Start lesson';
+    link.textContent = readyToRevise ? 'Revise this lesson' : next.started ? 'Continue lesson' : 'Start lesson';
     continuation.append(heading, description, link);
   }
 

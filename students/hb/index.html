@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="../../css/base.css?v=20261018-columns">
   <link rel="stylesheet" href="../../css/activities.css">
   <link rel="stylesheet" href="../../css/progress-tracking-styles.css?v=20261018-layout2">
-  <link rel="stylesheet" href="../../css/student-dashboard.css?v=20261114-student-lessons">
+  <link rel="stylesheet" href="../../css/student-dashboard.css?v=lesson-checks">
 </head>
 <body class="student-dashboard student-lessons">
   <!-- Skip link for accessibility -->
@@ -106,8 +106,8 @@
       <div id="no-progress-message" class="no-progress-message" hidden><h2>Save your progress</h2><p>You can open every lesson below. Use Log in at the top of this page to create an account or sign in and save your answers.</p></div>
       <div id="progress-content" hidden>
         <section class="stats-grid" aria-label="Your progress">
-          <div class="stat-card"><div class="stat-label">Lesson progress</div><div id="course-percentage" class="stat-number">0%</div><div class="stat-label">interactive lessons</div></div>
-          <div class="stat-card"><div class="stat-label">Lessons completed</div><div id="course-lessons" class="stat-number">0/4</div><div class="stat-label">interactive lessons</div></div>
+          <div class="stat-card"><div class="stat-label">Lesson progress</div><div id="course-percentage" class="stat-number">0%</div><div class="stat-label">lessons and worksheets</div></div>
+          <div class="stat-card"><div class="stat-label">Lessons completed</div><div id="course-lessons" class="stat-number">0</div><div class="stat-label">lessons and worksheets</div></div>
           <div class="stat-card"><div class="stat-label">Activities completed</div><div id="course-activities" class="stat-number">0</div><div id="course-activities-total" class="stat-label"></div></div>
           <div class="stat-card"><div class="stat-label">Practice days this week</div><div id="week-days" class="stat-number">0</div><div class="stat-label">across your website lessons</div></div>
           <div class="stat-card"><div class="stat-label">Practice days this month</div><div id="month-days" class="stat-number">0</div><div class="stat-label">across your website lessons</div></div>
@@ -115,10 +115,10 @@
         <section id="continue-learning" class="progress-card" aria-label="Continue learning"></section>
       </div>
       <section id="student-lesson-list" class="progress-card">
-        <h2>Your lessons</h2><p>Follow the lessons in order, or choose one to revise.</p>
+        <h2>Your lessons</h2><p>Tick a lesson or worksheet to mark it complete.</p>
         <ol class="activity-list">
-<li class="activity-item"><div class="activity-details"><a class="activity-title" href="1-auxiliary-rule-worksheet.html">The auxiliary rule</a><p class="activity-meta">Worksheet</p></div></li>
-<li class="activity-item"><div class="activity-details"><a class="activity-title" href="2-present-simple-questions-do-does-worksheet.pdf">Present simple questions: do and does</a><p class="activity-meta">PDF worksheet</p></div></li>
+<li class="activity-item"><div class="activity-details"><a class="activity-title" href="1-auxiliary-rule-worksheet.html">The auxiliary rule</a><p class="activity-meta">Worksheet</p><p class="activity-meta" data-lesson-status>Log in to save your progress.</p></div></li>
+<li class="activity-item"><div class="activity-details"><a class="activity-title" href="2-present-simple-questions-do-does-worksheet.pdf">Present simple questions: do and does</a><p class="activity-meta">PDF worksheet</p><p class="activity-meta" data-lesson-status>Log in to save your progress.</p></div></li>
 <li class="activity-item"><div class="activity-details"><a class="activity-title" href="3-unit1-practice.html">Unit 1 practice</a><p class="activity-meta">Interactive practice</p><p class="activity-meta" data-lesson-status>Log in to save your progress.</p></div></li>
 <li class="activity-item"><div class="activity-details"><a class="activity-title" href="4-past-simple.html">Past simple</a><p class="activity-meta">Interactive lesson</p><p class="activity-meta" data-lesson-status>Log in to save your progress.</p></div></li>
 <li class="activity-item"><div class="activity-details"><a class="activity-title" href="5-modals-can-must-should.html">Modal verbs: can, must and should</a><p class="activity-meta">Interactive lesson</p><p class="activity-meta" data-lesson-status>Log in to save your progress.</p></div></li>
@@ -166,9 +166,9 @@
   </footer>
 
 <script src="../../js/website-lesson-catalog.js" defer></script>
-<script src="../../js/website-progress.js" defer></script>
+<script src="../../js/website-progress.js?v=lesson-checks" defer></script>
 <script src="../../js/website-lesson.js" defer></script>
 <script src="../../js/core.js" defer></script>
-<script src="../../js/student-lessons.js" defer></script>
+<script src="../../js/student-lessons.js?v=lesson-checks" defer></script>
 </body>
 </html>

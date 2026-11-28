@@ -248,27 +248,27 @@ test('HB landing lists every lesson before sign-in and clears account progress o
   try {
     const { w, p } = result;
     const doc = w.document;
-    assert.equal(doc.querySelectorAll('#student-lesson-list .activity-title').length, 6);
-    assert.equal(doc.getElementById('course-lessons').textContent, '0/4');
+    assert.equal(doc.querySelectorAll('#student-lesson-list .activity-title').length, 7);
+    assert.equal(doc.getElementById('course-lessons').textContent, '0/7');
     assert.equal(doc.getElementById('progress-content').hidden, false);
     assert.ok(doc.querySelector('#continue-learning a').href.endsWith('/students/hb/3-unit1-practice.html'));
     const lesson = w.WebsiteLessonCatalog.find(l => l.path === 'students/hb/3-unit1-practice.html');
     for (const activity of lesson.activities) p.record(lesson.path, activity.id, {
       answers: {}, answered: activity.total, total: activity.total, completed: true, score: activity.total,
     });
-    assert.equal(doc.getElementById('course-lessons').textContent, '1/4');
+    assert.equal(doc.getElementById('course-lessons').textContent, '1/7');
     assert.ok(doc.querySelector('#continue-learning a').href.endsWith('/students/hb/4-past-simple.html'));
     await p.activate(null, null);
     assert.equal(doc.getElementById('progress-content').hidden, true);
     assert.equal(doc.getElementById('no-progress-message').hidden, false);
-    assert.equal(doc.querySelectorAll('#student-lesson-list .activity-title').length, 6);
+    assert.equal(doc.querySelectorAll('#student-lesson-list .activity-title').length, 7);
     assert.ok([...doc.querySelectorAll('[data-lesson-status]')].every(n => n.textContent === 'Log in to save your progress.'));
     assert.equal(doc.querySelector('#continue-learning a'), null);
     assert.deepEqual(result.errors, []);
   } finally { result.dom.window.close(); }
 });
 
-test('HB landing counts only listed interactive lessons and ignores unrelated continuation', async () => {
+test('HB landing counts only listed units and ignores unrelated continuation', async () => {
   const result = await page('students/hb/index.html');
   try {
     const { w, p } = result;
@@ -276,9 +276,42 @@ test('HB landing counts only listed interactive lessons and ignores unrelated co
     for (const activity of other.activities) p.record(other.path, activity.id, {
       answers: {}, answered: activity.total, total: activity.total, completed: true, score: activity.total,
     });
-    assert.equal(w.document.getElementById('course-lessons').textContent, '0/4');
+    assert.equal(w.document.getElementById('course-lessons').textContent, '0/7');
     assert.equal(w.document.getElementById('course-activities').textContent, '0');
     assert.ok(w.document.querySelector('#continue-learning a').href.endsWith('/students/hb/3-unit1-practice.html'));
     assert.deepEqual(result.errors, []);
+  } finally { result.dom.window.close(); }
+});
+
+test('HB completion checkboxes save worksheets and override automatic lesson completion', async () => {
+  const result = await page('students/hb/index.html');
+  try {
+    const { w, p } = result;
+    const doc = w.document;
+    const boxes = [...doc.querySelectorAll('#student-lesson-list input[type="checkbox"]')];
+    assert.equal(boxes.length, 7);
+    boxes[0].click();
+    boxes[1].click();
+    assert.equal(doc.getElementById('course-lessons').textContent, '2/7');
+    assert.equal(p.summary().week, 0);
+    const lesson = w.WebsiteLessonCatalog.find(l => l.path === 'students/hb/3-unit1-practice.html');
+    for (const activity of lesson.activities) p.record(lesson.path, activity.id, {
+      answers: {}, answered: activity.total, total: activity.total, completed: true, score: activity.total,
+    });
+    assert.equal(boxes[2].checked, true);
+    boxes[2].click();
+    assert.equal(doc.getElementById('course-lessons').textContent, '2/7');
+    assert.equal(doc.getElementById('course-activities').textContent, String(lesson.activities.length));
+    await p.flush();
+    const reopened = await page('students/hb/index.html', p.getData());
+    try {
+      const restored = [...reopened.w.document.querySelectorAll('#student-lesson-list input[type="checkbox"]')];
+      assert.deepEqual(restored.slice(0, 3).map(box => box.checked), [true, true, false]);
+      restored[1].click();
+      restored[2].click();
+      assert.equal(reopened.w.document.getElementById('course-lessons').textContent, '2/7');
+      await reopened.p.activate(null, null);
+      assert.ok(restored.every(box => !box.checked && box.disabled && box.closest('label').hidden));
+    } finally { reopened.dom.window.close(); }
   } finally { result.dom.window.close(); }
 });
