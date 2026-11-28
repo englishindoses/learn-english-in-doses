@@ -4,23 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Auxiliary Rule</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Open+Sans:wght@400;600&family=Source+Code+Pro&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/base.css?v=20261018-columns">
 <style>
-  :root{
+  .wrap{
     --bg:#f4f6f8; --card:#fff; --ink:#1d2b36; --muted:#5d7080;
     --line:#dbe3ea; --blue:#1f6f8b; --blue-d:#155466;
     --good:#1a7f52; --good-bg:#e6f6ee; --bad:#b3261e; --bad-bg:#fdecea;
     --hl:#fff3c4;
   }
-  *{box-sizing:border-box}
-  body{margin:0;padding:24px 16px 80px;background:var(--bg);color:var(--ink);
+  .wrap, .wrap *{box-sizing:border-box}
+  .wrap{padding:24px 16px 80px;background:var(--bg);color:var(--ink);
        font-family:"Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.55;font-size:17px}
   .wrap{max-width:780px;margin:0 auto}
-  header{border-bottom:3px solid var(--blue);padding-bottom:12px;margin-bottom:26px}
-  h1{margin:0;font-size:1.9rem;color:var(--blue-d)}
-  header p{margin:6px 0 0;color:var(--muted)}
-  section{background:var(--card);border:1px solid var(--line);border-radius:10px;
+  .wrap header{border-bottom:3px solid var(--blue);padding-bottom:12px;margin-bottom:26px}
+  .wrap h1{margin:0;padding:0;background:transparent;box-shadow:none;font-size:1.9rem;color:var(--blue-d)}
+  .wrap header p{margin:6px 0 0;color:var(--muted)}
+  .wrap section{background:var(--card);border:1px solid var(--line);border-radius:10px;
           padding:20px 22px;margin-bottom:22px}
-  h2{margin:0 0 4px;font-size:1.15rem;color:var(--blue-d)}
+  .wrap h2{display:block;border:0;padding:0;margin:0 0 4px;font-size:1.15rem;color:var(--blue-d)}
   .instr{margin:0 0 16px;color:var(--muted);font-style:italic;font-size:.95rem}
   .item{padding:10px 0;border-top:1px solid var(--line)}
   .item:first-of-type{border-top:none}
@@ -44,17 +46,17 @@
 
   /* typing */
   .bad-sentence{color:var(--bad);font-weight:600}
-  input[type=text]{width:100%;padding:9px 12px;margin-top:8px;border:2px solid var(--line);
+  .wrap input[type=text]{width:100%;padding:9px 12px;margin-top:8px;border:2px solid var(--line);
        border-radius:8px;font:inherit;background:#fff}
-  input[type=text]:focus{outline:none;border-color:var(--blue)}
-  input.right{border-color:var(--good);background:var(--good-bg)}
-  input.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .wrap input[type=text]:focus{outline:none;border-color:var(--blue)}
+  .wrap input.right{border-color:var(--good);background:var(--good-bg)}
+  .wrap input.wrong{border-color:var(--bad);background:var(--bad-bg)}
   .row{display:flex;gap:8px;align-items:flex-start}
   .row input{flex:1}
-  .btn{margin-top:8px;padding:9px 16px;border:none;border-radius:8px;background:var(--blue);
+  .wrap .btn{margin-top:8px;padding:9px 16px;border:none;border-radius:8px;background:var(--blue);
        color:#fff;font:inherit;cursor:pointer;white-space:nowrap}
-  .btn:hover{background:var(--blue-d)}
-  .btn.ghost{background:#eef2f5;color:var(--blue-d)}
+  .wrap .btn:hover{background:var(--blue-d)}
+  .wrap .btn.ghost{background:#eef2f5;color:var(--blue-d)}
   .fb{font-size:.92rem;margin-top:6px;min-height:1.2em}
   .fb.ok{color:var(--good)} .fb.no{color:var(--bad)}
 
@@ -75,18 +77,89 @@
   .card b{color:var(--blue-d)}
   .score{position:sticky;bottom:0;text-align:center;padding:10px;margin-top:10px;
          background:var(--blue-d);color:#fff;border-radius:8px;font-weight:600}
-  @media (prefers-color-scheme:dark){
-    :root{--bg:#151b21;--card:#1d252d;--ink:#e6edf3;--muted:#9fb0bd;--line:#2f3b46;
+  [data-theme="dark"] .wrap{--bg:#151b21;--card:#1d252d;--ink:#e6edf3;--muted:#9fb0bd;--line:#2f3b46;
           --good-bg:#123326;--bad-bg:#3a1a17;--hl:#5a4a12}
-    .opt,.w,input[type=text]{background:#232c35;color:var(--ink)}
-    .rule{background:#1a2831}
-    .card{background:#212a33}
-    .btn.ghost{background:#2b3641;color:#cfe1ea}
-  }
+  [data-theme="dark"] .wrap .opt, [data-theme="dark"] .wrap .w, [data-theme="dark"] .wrap input[type=text]{background:#232c35;color:var(--ink)}
+  [data-theme="dark"] .wrap .rule{background:#1a2831}
+  [data-theme="dark"] .wrap .card{background:#212a33}
+  [data-theme="dark"] .wrap .btn.ghost{background:#2b3641;color:#cfe1ea}
 </style>
 </head>
 <body>
-<div class="wrap">
+  <!-- Skip link for accessibility -->
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <!-- Theme toggle button -->
+  <div class="theme-toggle-container">
+    <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">
+      <span class="light-icon" aria-hidden="true">☀️</span>
+      <span class="dark-icon" aria-hidden="true">🌙</span>
+    </button>
+  </div>
+
+  <!-- Main navigation -->
+  <nav class="main-navigation">
+    <a href="../../home.html" class="site-logo">
+      <img src="../../images/my-logo.svg" alt="English in Doses" width="150" height="auto">
+    </a>
+    <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <div class="nav-links">
+      <a href="../../home.html" class="nav-link">Home</a>
+    <a href="../../about.html" class="nav-link">About</a>
+    <div class="nav-dropdown">
+
+      <a href="../../beginner-landing.html" class="nav-link dropdown-toggle">Beginner</a>
+
+      <div class="dropdown-menu">
+
+        <a href="../../grammar/beginner/beginner-grammar.html" class="dropdown-item">Beginner Grammar</a>
+
+        <a href="../../vocabulary/beginner/beginner-vocabulary.html" class="dropdown-item">Beginner Vocabulary</a>
+
+        <a href="../../travel/beginner-travel/travel-english.html" class="dropdown-item">Beginner Travel</a>
+
+      </div>
+
+    </div>
+
+    <div class="nav-dropdown">
+
+      <a href="../../intermediate-landing.html" class="nav-link dropdown-toggle">Intermediate</a>
+
+      <div class="dropdown-menu">
+
+        <a href="../../grammar/intermediate/intermediate-grammar.html" class="dropdown-item">Intermediate Grammar</a>
+
+      </div>
+
+    </div>
+
+    <div class="nav-dropdown">
+
+      <a href="../../advanced-landing.html" class="nav-link dropdown-toggle">Advanced</a>
+
+      <div class="dropdown-menu">
+
+        <a href="../../grammar/advanced/advanced-grammar.html" class="dropdown-item">Advanced Grammar</a>
+
+      </div>
+
+    </div>
+    <a href="../../my-progress.html" class="nav-link">My Progress</a>
+    <a href="../../booking-page.html" class="nav-link">Book a lesson</a>
+    </div>
+  </nav>
+
+<main id="main-content" class="wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <span class="breadcrumb-item"><a href="../../home.html">Home</a></span>
+    <span class="breadcrumb-separator" aria-hidden="true">&rsaquo;</span>
+    <span class="breadcrumb-item"><a href="../../student-dashboard.html">My Dashboard</a></span>
+    <span class="breadcrumb-separator" aria-hidden="true">&rsaquo;</span>
+    <span class="breadcrumb-item"><a href="index.html">My Lessons</a></span>
+    <span class="breadcrumb-separator" aria-hidden="true">&rsaquo;</span>
+    <span class="breadcrumb-item" aria-current="page">The Auxiliary Rule</span>
+  </nav>
 
 <header>
   <h1>The Auxiliary Rule</h1>
@@ -153,7 +226,7 @@
 
 <div class="score" id="score">0 / 0 correct</div>
 
-</div>
+</main>
 
 <script>
 /* ---------- data ---------- */
@@ -285,5 +358,41 @@ typing('ex4', EX4, 'c', true);
 typing('ex5', EX5, 'd', false);
 </script>
 <nav class="bottom-navigation" aria-label="Lesson navigation"><a href="index.html" class="nav-button">My Lessons</a></nav>
+  <footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="../../home.html">Home</a></li>
+          <li><a href="../../my-progress.html">My Progress</a></li>
+          <li><a href="../../booking-page.html">Book a private lesson with me.</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h3>Learn English</h3>
+        <ul>
+          <li><a href="../../beginner-landing.html">Beginner</a></li>
+          <li><a href="../../intermediate-landing.html">Intermediate</a></li>
+          <li><a href="../../advanced-landing.html">Advanced</a></li>
+          <li><a href="../../travel/beginner-travel/travel-english.html">Travel English</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h3>About</h3>
+        <ul>
+          <li><a href="../../about.html">About</a></li>
+          <li><a href="../../license.html">Licensing Information</a></li>
+          <li><a href="https://www.instagram.com/englishindoses/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2025–2026 English in Doses | All rights reserved</p>
+    </div>
+  </footer>
+<script src="../../js/core.js" defer></script>
 </body>
 </html>

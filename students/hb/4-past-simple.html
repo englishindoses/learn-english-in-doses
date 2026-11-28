@@ -16,20 +16,81 @@
 </head>
 <body>
 
-<a href="#main-content" class="skip-link">Skip to content</a>
+  <!-- Skip link for accessibility -->
+  <a href="#main-content" class="skip-link">Skip to content</a>
 
-<div class="container">
+  <!-- Theme toggle button -->
+  <div class="theme-toggle-container">
+    <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">
+      <span class="light-icon" aria-hidden="true">☀️</span>
+      <span class="dark-icon" aria-hidden="true">🌙</span>
+    </button>
+  </div>
 
+  <!-- Main navigation -->
   <nav class="main-navigation">
-    <span class="site-logo">Week 1 &middot; Simple Past Tense</span>
-    <div class="theme-toggle-container">
-      <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">
-        <span class="dark-icon">🌙</span>
-        <span class="light-icon">☀️</span>
-      </button>
+    <a href="../../home.html" class="site-logo">
+      <img src="../../images/my-logo.svg" alt="English in Doses" width="150" height="auto">
+    </a>
+    <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <div class="nav-links">
+      <a href="../../home.html" class="nav-link">Home</a>
+    <a href="../../about.html" class="nav-link">About</a>
+    <div class="nav-dropdown">
+
+      <a href="../../beginner-landing.html" class="nav-link dropdown-toggle">Beginner</a>
+
+      <div class="dropdown-menu">
+
+        <a href="../../grammar/beginner/beginner-grammar.html" class="dropdown-item">Beginner Grammar</a>
+
+        <a href="../../vocabulary/beginner/beginner-vocabulary.html" class="dropdown-item">Beginner Vocabulary</a>
+
+        <a href="../../travel/beginner-travel/travel-english.html" class="dropdown-item">Beginner Travel</a>
+
+      </div>
+
+    </div>
+
+    <div class="nav-dropdown">
+
+      <a href="../../intermediate-landing.html" class="nav-link dropdown-toggle">Intermediate</a>
+
+      <div class="dropdown-menu">
+
+        <a href="../../grammar/intermediate/intermediate-grammar.html" class="dropdown-item">Intermediate Grammar</a>
+
+      </div>
+
+    </div>
+
+    <div class="nav-dropdown">
+
+      <a href="../../advanced-landing.html" class="nav-link dropdown-toggle">Advanced</a>
+
+      <div class="dropdown-menu">
+
+        <a href="../../grammar/advanced/advanced-grammar.html" class="dropdown-item">Advanced Grammar</a>
+
+      </div>
+
+    </div>
+    <a href="../../my-progress.html" class="nav-link">My Progress</a>
+    <a href="../../booking-page.html" class="nav-link">Book a lesson</a>
     </div>
   </nav>
 
+<div class="container">
+
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <span class="breadcrumb-item"><a href="../../home.html">Home</a></span>
+    <span class="breadcrumb-separator" aria-hidden="true">&rsaquo;</span>
+    <span class="breadcrumb-item"><a href="../../student-dashboard.html">My Dashboard</a></span>
+    <span class="breadcrumb-separator" aria-hidden="true">&rsaquo;</span>
+    <span class="breadcrumb-item"><a href="index.html">My Lessons</a></span>
+    <span class="breadcrumb-separator" aria-hidden="true">&rsaquo;</span>
+    <span class="breadcrumb-item" aria-current="page">Simple Past Tense - Review</span>
+  </nav>
   <main id="main-content">
 
   <h1>Simple Past Tense - Review</h1>
@@ -642,14 +703,46 @@
     </ol>
   </section>
 
+    <p>Week 1 &middot; Simple Past Tense - Review &middot; Homework: repeat the Warm Up and Activities 2 and 5 before the next lesson.</p>
   </main>
+</div>
 <nav class="bottom-navigation" aria-label="Lesson navigation"><a href="index.html" class="nav-button">My Lessons</a></nav>
 
   <footer>
-    <p>Week 1 &middot; Simple Past Tense - Review &middot; Homework: repeat the Warm Up and Activities 2 and 5 before the next lesson.</p>
-  </footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="../../home.html">Home</a></li>
+          <li><a href="../../my-progress.html">My Progress</a></li>
+          <li><a href="../../booking-page.html">Book a private lesson with me.</a></li>
+        </ul>
+      </div>
 
-</div>
+      <div class="footer-section">
+        <h3>Learn English</h3>
+        <ul>
+          <li><a href="../../beginner-landing.html">Beginner</a></li>
+          <li><a href="../../intermediate-landing.html">Intermediate</a></li>
+          <li><a href="../../advanced-landing.html">Advanced</a></li>
+          <li><a href="../../travel/beginner-travel/travel-english.html">Travel English</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h3>About</h3>
+        <ul>
+          <li><a href="../../about.html">About</a></li>
+          <li><a href="../../license.html">Licensing Information</a></li>
+          <li><a href="https://www.instagram.com/englishindoses/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2025–2026 English in Doses | All rights reserved</p>
+    </div>
+  </footer>
 
 <!-- ============================================================
      SCRIPTS
