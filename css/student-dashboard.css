@@ -456,6 +456,22 @@
   cursor: inherit;
 }
 
+#teacher-students details {
+  margin-block: 1rem;
+}
+
+#teacher-students summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding-block: 0.5rem;
+}
+
+#teacher-students .lesson-completion-check {
+  display: inline-flex;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
 .student-dashboard.student-lessons {
   --accent-color: #216b9d;
   --link-color: #216b9d;

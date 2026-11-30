@@ -29,6 +29,7 @@ const firebaseConfig = {
 };
 
 const USERNAME_DOMAIN = 'users.englishindoses.com';
+const TEACHER_EMAIL = 'englishindoses@gmail.com';
 const MIN_PASSWORD = 6; // Firebase will not accept anything shorter
 
 let fb = null; // the Firebase functions, once loaded
@@ -67,6 +68,7 @@ export async function initAccount(siteRoot) {
     await ready;
   } catch (error) {
     console.error('Accounts could not load:', error);
+    document.dispatchEvent(new CustomEvent('websiteAccountChanged'));
     window.WebsiteProgress?.activate(null, null);
     return;
   }
@@ -95,15 +97,49 @@ export async function initAccount(siteRoot) {
       return;
     }
     if (window.WebsiteProgress) {
-      window.WebsiteProgress.activate(confirmedUid, user ? websiteTransport(user.uid) : null);
+      const displayName = user?.displayName || (user?.email?.endsWith(`@${USERNAME_DOMAIN}`) ? who.name : '');
+      window.WebsiteProgress.activate(confirmedUid, user ? websiteTransport(user.uid, displayName) : null);
     }
   });
+}
+
+function isTeacher(user) {
+  return Boolean(user?.emailVerified && user.email?.toLowerCase() === TEACHER_EMAIL &&
+    user.providerData?.some(provider => provider.providerId === 'google.com'));
+}
+
+export function teacherProgressAccess() {
+  const user = auth?.currentUser;
+  if (!isTeacher(user) || user.uid !== confirmedUid) return null;
+
+  async function database() {
+    const f = await import(`${FIREBASE}/firebase-firestore.js`);
+    if (auth.currentUser?.uid !== user.uid) throw new Error('Teacher account changed');
+    return { f, db: f.getFirestore() };
+  }
+
+  return {
+    async read() {
+      const { f, db } = await database();
+      const snapshot = await f.getDocsFromServer(f.collection(db, 'practiceUsers'));
+      return {
+        students: snapshot.docs.filter(doc => doc.id !== user.uid).map(doc => ({ uid: doc.id, data: doc.data() })),
+        inClass: snapshot.docs.find(doc => doc.id === user.uid)?.data().websiteClassCompletions || {},
+      };
+    },
+    async setInClass(studentUid, path, complete) {
+      const { f, db } = await database();
+      await f.setDoc(f.doc(db, 'practiceUsers', user.uid), {
+        websiteClassCompletions: { [studentUid]: { [path]: complete } },
+      }, { merge: true });
+    },
+  };
 }
 
 // A separate field in the existing owner document. App progress fields are
 // untouched. Read from the server before any write; transact only changed
 // activities into the latest record instead of replacing a whole device copy.
-function websiteTransport(uid) {
+function websiteTransport(uid, displayName) {
   let database;
   async function connection() {
     if (!database) database = import(`${FIREBASE}/firebase-firestore.js`).then(f => ({
@@ -139,7 +175,9 @@ function websiteTransport(uid) {
       return f.runTransaction(f.getFirestore(), async transaction => {
         const remote = parse(await transaction.get(ref));
         const next = window.WebsiteProgress.merge(remote, changes);
-        transaction.set(ref, { websiteProgress: JSON.stringify(next) }, { merge: true });
+        const fields = { websiteProgress: JSON.stringify(next) };
+        if (displayName) fields.websiteDisplayName = displayName;
+        transaction.set(ref, fields, { merge: true });
         return next;
       });
     },
@@ -165,7 +203,10 @@ function recall() {
 
 function remember(who) {
   try {
-    if (who) localStorage.setItem(REMEMBER_KEY, JSON.stringify(who));
+    if (who) {
+      const { teacher, ...profile } = who;
+      localStorage.setItem(REMEMBER_KEY, JSON.stringify(profile));
+    }
     else localStorage.removeItem(REMEMBER_KEY);
   } catch {
     // Private window: the name will just take a moment to appear.
@@ -203,6 +244,7 @@ function describe(user) {
     firstName: name.trim().split(/\s+/)[0],
     line: username ? `Username: ${username}` : email,
     photo: user.photoURL || '',
+    teacher: isTeacher(user),
   };
 }
 
@@ -259,6 +301,7 @@ function toggleMenu(chip, who) {
     ]),
     element('a', { class: 'account-menu-item', role: 'menuitem', href: `${root}student-dashboard.html`, text: 'My Dashboard' }),
     element('a', { class: 'account-menu-item', role: 'menuitem', href: `${root}my-progress.html`, text: 'My Progress' }),
+    who.teacher ? element('a', { class: 'account-menu-item', role: 'menuitem', href: `${root}teacher-progress.html`, text: 'Teacher Progress' }) : null,
     element('a', { class: 'account-menu-item', role: 'menuitem', href: `${root}app/`, text: 'Practice app' }),
     element('button', { type: 'button', class: 'account-menu-item', role: 'menuitem', text: 'Log out' }),
   ]);

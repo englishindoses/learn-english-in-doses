@@ -49,7 +49,9 @@
           }
         } else answers = clone(patch.answers || answers);
         const { answerChanges, ...record } = patch;
+        const gradedScore = checkedScore(patch) || patch.gradedScore || before.gradedScore || checkedScore(before);
         merged[id] = { ...before, ...clone(record), answers, completed: Boolean(before.completed || patch.completed) };
+        if (gradedScore) merged[id].gradedScore = gradedScore;
       }
       out.lessons[path] = { ...lesson, activities: merged };
     }
@@ -64,6 +66,19 @@
     out.days = [...new Set([...out.days, ...(changes.days || [])])].sort();
     if (changes.last && (!out.last || changes.last.at >= out.last.at)) out.last = clone(changes.last);
     return out;
+  }
+
+  function checkedScore(activity) {
+    if (activity?.checked && Number.isFinite(activity.score) && activity.score >= 0 &&
+        Number.isInteger(activity.total) && activity.total > 0 && activity.score <= activity.total) {
+      return { correct: activity.score, total: activity.total };
+    }
+    return null;
+  }
+
+  function lessonComplete(saved, activities = []) {
+    return saved?.completionOverride ?? (Boolean(saved?.completedAt) ||
+      (activities.length > 0 && activities.every(activity => saved?.activities?.[activity.id]?.completed)));
   }
 
   function cacheKey() { return `eid.website.v2.${uid}`; }
@@ -131,6 +146,9 @@
       answerChanges,
       // Completion is earned once. A later retry never removes it.
       completed: Boolean(old?.completed || snapshot.completed) };
+    const pendingScore = queue.activities[path]?.[activityId]?.gradedScore;
+    const gradedScore = checkedScore(snapshot) || pendingScore;
+    if (gradedScore) activity.gradedScore = gradedScore;
     queue.activities[path] ||= {};
     queue.activities[path][activityId] = activity;
     if (practiced) queue.days = [...new Set([...queue.days, day()])];
@@ -209,7 +227,7 @@
     const lessons = catalog.map(lesson => {
       const saved = data.lessons[lesson.path];
       const done = lesson.activities.filter(a => saved?.activities?.[a.id]?.completed).length;
-      const complete = saved?.completionOverride ?? (Boolean(saved?.completedAt) || (lesson.activities.length > 0 && done === lesson.activities.length));
+      const complete = lessonComplete(saved, lesson.activities);
       if (complete) completed++;
       activities += done; totalActivities += lesson.activities.length;
       return { ...lesson, done, complete, started: Boolean(data.lessons[lesson.path]) };
@@ -258,6 +276,7 @@
   }
 
   global.WebsiteProgress = { activate, record, completeLesson, setLessonCompletion, flush, summary, reset, importLegacy, day, practiceCounts, merge, empty,
+    lessonComplete, checkedScore,
     getLessonCompletion: path => data.lessons[path]?.completionOverride,
     getData: () => clone(data), getActivity: (path, id) => clone(data.lessons[path]?.activities?.[id] || null),
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },

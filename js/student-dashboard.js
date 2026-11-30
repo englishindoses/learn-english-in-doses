@@ -3,12 +3,6 @@ document.addEventListener('DOMContentLoaded', function () {
   const progress = window.WebsiteProgress;
   const assignmentEmpty = document.getElementById('dashboard-assignment-empty');
   const hbLink = document.getElementById('dashboard-assignment-hb');
-  // Firebase account fingerprints for the HB lesson list.
-  const hbUidHashes = new Set([
-    '1e10d884c3b1f12346488c8329ca918ee9739d8230f6e95ec564589d6c927f3a',
-    'b3047ea7af03bc27f52a8ccc23ddb26ad47b42727a24498fc55511cc80697c6d',
-    'c261873ba5d471df253c95e523144815cd54d875071d91e77c6b3683b22f9c0b',
-  ]);
   let assignmentUid;
 
   async function showAssignment(uid) {
@@ -18,10 +12,9 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!uid || !window.crypto?.subtle) return;
 
     try {
-      const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(uid));
+      const course = await window.findStudentCourse(uid);
       if (uid !== assignmentUid) return;
-      const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
-      if (hbUidHashes.has(hash)) {
+      if (course) {
         hbLink.hidden = false;
         assignmentEmpty.hidden = true;
       }

@@ -49,6 +49,17 @@ test('partial work resumes the current lesson and survives reload', async () => 
   assert.equal(next.summary().next.path, catalog[0].path);
   assert.equal(next.getActivity(catalog[0].path, 'mcq').answers.fields[0].value, 'student answer');
 });
+test('a retry before sync preserves the last fully checked score', async () => {
+  const { p } = client(); const c = cloud(p); await p.activate('alice', c.transport);
+  const path = catalog[0].path;
+  p.record(path, 'mcq', answer);
+  p.record(path, 'mcq', { ...answer, checked: false, answered: 0, completed: false, score: 0 });
+  await p.flush();
+  assert.deepEqual(copy(c.data.lessons[path].activities.mcq.gradedScore), { correct: 1, total: 2 });
+  p.record(path, 'mcq', { ...answer, score: 0 });
+  await p.flush();
+  assert.deepEqual(copy(c.data.lessons[path].activities.mcq.gradedScore), { correct: 0, total: 2 });
+});
 test('accounts have separate answers and pending queues', async () => {
   const { p } = client(); const a = cloud(p), b = cloud(p);
   await p.activate('alice', a.transport); p.record(catalog[0].path, 'mcq', answer); await p.flush();

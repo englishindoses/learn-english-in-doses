@@ -32,7 +32,7 @@ async function setup(initialUser = null, filename = 'grammar/beginner/present-si
   // Replace only the external SDK and browser navigation boundaries; execute
   // the actual account UI, event handlers and redirect decisions.
   script.textContent = fs.readFileSync('js/account.js', 'utf8')
-    .replace('export async function initAccount', 'async function initAccount')
+    .replaceAll(/^export /gm, '')
     .replace(/async function loadFirebase\(\) \{[\s\S]*?\n\}/, 'async function loadFirebase() { fb = window.testFirebase; auth = {}; }')
     .replaceAll('location.assign(', 'window.testNavigate(')
     .replaceAll('location.replace(', 'window.testNavigate(')

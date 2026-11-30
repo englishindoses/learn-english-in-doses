@@ -81,6 +81,7 @@ Roughly in the order I'd tackle them.
 - [x] Add Log in to the website's top bar, beside the theme toggle. Done 27 Sep 2026: `js/account.js` and `css/account.css`, loaded by `core.js`. Same accounts as the app.
 - [x] Save website progress to the student's account. Implemented 17 October 2026: account-owned answers, all-activity lesson completion, weekly/monthly practice days and continuation links. See `docs/website-progress.md`.
 - [ ] Verify website progress with real signed-in accounts on two devices and confirm the deployed Firestore owner/teacher permissions. Local automated checks use a test transport.
+- [ ] Verify Teacher Progress with the live teacher account, including assigned student visibility and saving and clearing classroom completion.
 - [x] Add the student dashboard after sign-in, with a welcome, started lessons, course choices, progress and a next step. Implemented 17 October 2026.
 - [ ] Decide how students reset a forgotten password. At the moment they need a new account.
 - [x] Write the beginner grammar topic banks for the app. Done 28 Sep 2026: all 13 lessons on `beginner-grammar.html`, including Modal Verbs, which was missing from the app's list.

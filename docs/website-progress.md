@@ -71,4 +71,12 @@ The DOM tests execute the real lesson scripts and page initialisers, check answe
 
 `js/student-lessons.js` reads the authored links marked with `data-lesson-status` inside `#student-lesson-list`. Catalogue entries supply automatic completion and activity totals. A worksheet or PDF outside the catalogue uses its saved checkbox state. New student pages can reuse this markup, script and `css/student-dashboard.css`; supply that student's own lesson links. Keep pages unlisted with `noindex, nofollow`. HTML lessons link back to their folder's `index.html`.
 
-The URL does not identify an account or load another student's records. Progress always belongs to the confirmed signed-in account. The dashboard compares the confirmed Firebase UID's SHA-256 hash with the HB assignment in `js/student-dashboard.js` and shows the course link on a match. This controls dashboard visibility. The static lesson and worksheet URLs remain publicly accessible.
+The URL does not identify an account or load another student's records. Progress always belongs to the confirmed signed-in account. The dashboard compares the confirmed Firebase UID's SHA-256 hash with the HB assignment in `js/student-assignments.js` and shows the course link on a match. This controls dashboard visibility. The static lesson and worksheet URLs remain publicly accessible.
+
+## Teacher Progress
+
+The verified teacher Google account can open **Teacher Progress** from its account menu. The page uses the same assignment fingerprints as the student dashboard (in `js/student-assignments.js`) and the assigned folder's authored lesson order. Students appear after their first cloud progress sync. The completion total counts each lesson once if either the student completed it online or the teacher marked it **Completed in class**.
+
+The lesson score sums the latest fully checked marks and available points from graded activities. It can represent part of a lesson while other activities are still awaiting a score. A worksheet or an ungraded lesson shows no score. Classroom marks are saved to `websiteClassCompletions` on the teacher's own `practiceUsers/<uid>` document, independently of student progress and resets.
+
+The page relies on Firestore allowing the verified teacher to list `practiceUsers` and merge classroom marks into their own document. Student accounts must be denied collection listing and reads of other users' documents. Verify those deployed permissions and a classroom save with real accounts before relying on the dashboard. The teacher UID comes from the authenticated session.

@@ -26,6 +26,12 @@
   const identity = node => [node.dataset.match || '', node.dataset.answer || '', node.textContent.trim()];
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+  function scoreDisplay({ node, spec }) {
+    return document.getElementById(spec.id + '-score') ||
+      (spec.type === 'mcq' ? document.getElementById('mcq-score') : null) ||
+      node.querySelector('.vocab-score, .cm-score');
+  }
+
   function snapshot(state) {
     const { node, spec } = state;
     const questions = all(node, widgets[spec.type]);
@@ -63,8 +69,10 @@
     else answered = questions.filter(q => q.value.trim() !== '').length;
     const automatic = ['matching', 'flashcards', 'speaking', 'manual'].includes(spec.type);
     const completed = answered === spec.total && (automatic || state.checked);
-    const scoreNode = document.getElementById(spec.id + '-score') || node.querySelector('.vocab-score, .cm-score');
-    const score = scoreNode ? Number(scoreNode.querySelector('span')?.textContent) : null;
+    const scoreText = scoreDisplay(state)?.querySelector('span')?.textContent.trim();
+    const score = scoreText ? Number(scoreText) :
+      state.checked && ['sort', 'dropdown'].includes(spec.type)
+        ? questions.filter(question => question.classList.contains('correct')).length : null;
     return { answers, answered, total: spec.total, checked: state.checked, completed,
       score: Number.isFinite(score) ? score : null };
   }
@@ -115,11 +123,7 @@
     state.checked = Boolean(value.checked);
     if (state.checked) {
       const check = checkButton(state);
-      const scoreNode = document.getElementById(spec.id + '-score') || node.querySelector('.vocab-score, .cm-score');
-      if (scoreNode) {
-        const walker = document.createTreeWalker(scoreNode, NodeFilter.SHOW_TEXT);
-        while (walker.nextNode()) walker.currentNode.textContent = walker.currentNode.textContent.replace(/\/\s*\d+/, '/' + spec.total);
-      }
+      fixDenominator(state);
       // Partial submissions are restored as editable answers; do not reopen a blank-answer modal.
       if (value.answered === state.spec.total) check?.click();
     }
@@ -136,9 +140,7 @@
   }
 
   function fixDenominator(state) {
-    const score = document.getElementById(state.spec.id + '-score') ||
-      (state.spec.type === 'mcq' ? document.getElementById('mcq-score') : null) ||
-      state.node.querySelector('.vocab-score, .cm-score');
+    const score = scoreDisplay(state);
     if (!score) return;
     const walker = document.createTreeWalker(score, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) walker.currentNode.textContent = walker.currentNode.textContent.replace(/\/\s*\d+/, '/' + state.spec.total);
