@@ -356,7 +356,7 @@
   grid-area: auto;
 }
 
-.student-lessons #continue-learning {
+:is(.student-lessons, .student-dashboard-overview) #continue-learning {
   order: 0;
   padding: clamp(22px, 3vw, 28px);
   background: color-mix(in srgb, var(--accent-color) 12%, var(--bg-color));
@@ -364,26 +364,27 @@
   border: 1px solid var(--border-color);
 }
 
-.student-lessons #continue-learning h2 {
+:is(.student-lessons, .student-dashboard-overview) #continue-learning h2 {
   color: inherit;
   opacity: 1;
 }
 
-.student-lessons #continue-learning p {
+:is(.student-lessons, .student-dashboard-overview) #continue-learning p {
   font-weight: 700;
 }
 
-.student-lessons #course-percentage {
+.student-lessons #course-percentage,
+.dashboard-sidebar #dashboard-progress-meter {
   display: block;
   width: 100%;
   accent-color: var(--accent-color);
 }
 
-.student-lessons #progress-content dl {
+:is(.student-lessons #progress-content, .dashboard-sidebar) dl {
   margin: 16px 0 0;
 }
 
-.student-lessons #progress-content dl > div {
+:is(.student-lessons #progress-content, .dashboard-sidebar) dl > div {
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -391,14 +392,65 @@
   border-top: 1px solid var(--border-color);
 }
 
-.student-lessons #progress-content dl > div:last-child {
+:is(.student-lessons #progress-content, .dashboard-sidebar) dl > div:last-child {
   padding-bottom: 0;
 }
 
-.student-lessons #progress-content dd {
+:is(.student-lessons #progress-content, .dashboard-sidebar) dd {
   margin: 0;
   text-align: end;
   font-variant-numeric: tabular-nums;
+}
+
+.student-dashboard-overview #progress-content {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dashboard-main,
+.dashboard-sidebar,
+.dashboard-management {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.student-dashboard-overview #continue-learning,
+.student-dashboard-overview .progress-summary,
+.student-dashboard-overview .dashboard-settings-card,
+.student-dashboard-overview .danger-zone {
+  grid-area: auto;
+  margin: 0;
+}
+
+.student-dashboard-overview .landing-paths-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+}
+
+.student-dashboard-overview #dashboard-lessons .activity-list {
+  gap: 0;
+}
+
+.student-dashboard-overview #dashboard-lessons .activity-item {
+  border: 0;
+  border-top: 1px solid var(--border-color);
+  border-radius: 0;
+  padding: 12px 0;
+  background: transparent;
+}
+
+.student-dashboard-overview #dashboard-lessons .activity-title {
+  color: var(--link-color);
+}
+
+@media (min-width: 801px) {
+  .student-dashboard-overview #progress-content {
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  }
+
+  .dashboard-management {
+    grid-column: 1 / -1;
+  }
 }
 
 .student-lessons #student-lesson-list {

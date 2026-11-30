@@ -24,6 +24,8 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('progress-content').hidden = !s.uid;
     document.getElementById('no-progress-message').hidden = Boolean(s.uid) || s.status === 'loading';
     text('overall-percentage', s.percentage + '%');
+    const meter = document.getElementById('dashboard-progress-meter');
+    if (meter) meter.value = s.percentage;
     text('overall-fraction', `${s.completed}/${s.total} lessons completed`);
     text('activities-count', s.activities); text('total-activities', s.totalActivities);
     text('lessons-count', s.completed); text('total-lessons', s.total);

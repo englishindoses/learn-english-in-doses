@@ -20,9 +20,9 @@
   <link rel="stylesheet" href="css/base.css?v=20261018-columns">
   <link rel="stylesheet" href="css/activities.css">
   <link rel="stylesheet" href="css/progress-tracking-styles.css?v=20261018-layout2">
-  <link rel="stylesheet" href="css/student-dashboard.css?v=20261022-colours">
+  <link rel="stylesheet" href="css/student-dashboard.css?v=dashboard-sidebar">
 </head>
-<body class="student-dashboard">
+<body class="student-dashboard student-dashboard-overview">
   <!-- Skip link for accessibility -->
   <a href="#main-content" class="skip-link">Skip to content</a>
 
@@ -120,88 +120,66 @@
 
       <!-- Progress content -->
       <div id="progress-content" hidden>
-        <section class="progress-card dashboard-lessons-card" aria-labelledby="dashboard-lessons-heading">
-          <h2 id="dashboard-lessons-heading">My Lessons</h2>
-          <p>
-            <span id="dashboard-assignment-empty">Practise at your own pace with <a href="#explore-courses">the lessons and exercises on this site</a>, or <a href="booking-page.html">book a private lesson with me</a>.</span>
-            <a id="dashboard-assignment-hb" href="students/hb/index.html" hidden>View your personal lessons</a>
-          </p>
-          <div id="dashboard-lessons"></div>
-        </section>
-        <section id="continue-learning" class="progress-card"></section>
-        <!-- Summary Stats -->
-        <section class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-label">Overall Progress</div>
-            <div id="overall-percentage" class="stat-number">0%</div>
-            <div id="overall-fraction" class="stat-label">0/0 completed</div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-label">Activities Completed</div>
-            <div id="activities-count" class="stat-number">0</div>
-            <div class="stat-label">out of <span id="total-activities">0</span></div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-label">Lessons Completed</div>
-            <div id="lessons-count" class="stat-number">0</div>
-            <div class="stat-label">out of <span id="total-lessons">0</span></div>
-          </div>
-
-          <div class="stat-card streak-card">
-            <div class="stat-label">Practice days this week</div>
-            <div id="week-days" class="stat-number">0</div>
-            <div class="stat-label">Monday to Sunday</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Practice days this month</div>
-            <div id="month-days" class="stat-number">0</div>
-            <div class="stat-label">current calendar month</div>
-          </div>
-        </section>
-
-        <section id="explore-courses" class="progress-card dashboard-courses-card">
-          <h2>Explore courses</h2>
-          <p>A little practice goes a long way. Choose what you want to work on.</p>
-          <div class="landing-paths-grid">
-            <a class="landing-path-card" data-level="beginner" href="grammar/beginner/beginner-grammar.html"><div class="landing-path-content"><h3>Beginner grammar</h3><p>Build a strong foundation, one lesson at a time.</p></div></a>
-            <a class="landing-path-card" data-level="intermediate" href="grammar/intermediate/intermediate-grammar.html"><div class="landing-path-content"><h3>Intermediate grammar</h3><p>Practise useful structures and build confidence.</p></div></a>
-            <a class="landing-path-card" data-level="advanced" href="grammar/advanced/advanced-grammar.html"><div class="landing-path-content"><h3>Advanced grammar</h3><p>Make your English more accurate and flexible.</p></div></a>
-            <a class="landing-path-card" data-level="beginner" href="travel/beginner-travel/travel-english.html"><div class="landing-path-content"><h3>Travel English</h3><p>Prepare for airports, hotels and everyday travel.</p></div></a>
-            <a class="landing-path-card" data-level="beginner" href="vocabulary/beginner/beginner-vocabulary.html"><div class="landing-path-content"><h3>Beginner vocabulary</h3><p>Learn everyday words and practise using them.</p></div></a>
-          </div>
-        </section>
-        <!-- Progress by Category -->
-        <section class="progress-card progress-summary">
-          <div class="progress-section-title">
-            <h2>Progress by Category</h2>
-          </div>
-          <div id="category-progress" class="progress-summary-section"></div>
-        </section>
-
-        <!-- Recent Activity -->
-        <section class="progress-card dashboard-recent-card">
-          <div class="progress-section-title">
-            <h2>Recent activity</h2>
-          </div>
-          <div id="recent-activity"></div>
-        </section>
-
-        <section class="progress-card dashboard-settings-card">
-          <details class="progress-settings">
-            <summary>Import older answers</summary>
-            <p>If you used this browser before account saving was available, you can add those answers to your account.</p>
-            <button id="import-old-progress" class="progress-import-button" hidden>Import old browser answers</button>
-          </details>
-        </section>
-
-        <!-- Reset Progress -->
-        <section class="progress-card danger-zone">
-          <h2>Reset Progress</h2>
-          <p>If you want to start fresh, you can delete and reset all your progress data. This action cannot be undone.</p>
-          <button id="reset-progress" class="reset-button">Reset All Progress</button>
-        </section>
+        <div class="dashboard-main">
+          <section class="progress-card dashboard-lessons-card" aria-labelledby="dashboard-lessons-heading">
+            <h2 id="dashboard-lessons-heading">My Lessons</h2>
+            <p>
+              <span id="dashboard-assignment-empty">Practise at your own pace with <a href="#explore-courses">the lessons and exercises on this site</a>, or <a href="booking-page.html">book a private lesson with me</a>.</span>
+              <a id="dashboard-assignment-hb" href="students/hb/index.html" hidden>View your personal lessons</a>
+            </p>
+            <div id="dashboard-lessons"></div>
+          </section>
+          <section id="explore-courses" class="progress-card dashboard-courses-card">
+            <h2>Explore courses</h2>
+            <p>A little practice goes a long way. Choose what you want to work on.</p>
+            <div class="landing-paths-grid">
+              <a class="landing-path-card" data-level="beginner" href="grammar/beginner/beginner-grammar.html"><div class="landing-path-content"><h3>Beginner grammar</h3><p>Build a strong foundation, one lesson at a time.</p></div></a>
+              <a class="landing-path-card" data-level="intermediate" href="grammar/intermediate/intermediate-grammar.html"><div class="landing-path-content"><h3>Intermediate grammar</h3><p>Practise useful structures and build confidence.</p></div></a>
+              <a class="landing-path-card" data-level="advanced" href="grammar/advanced/advanced-grammar.html"><div class="landing-path-content"><h3>Advanced grammar</h3><p>Make your English more accurate and flexible.</p></div></a>
+              <a class="landing-path-card" data-level="beginner" href="travel/beginner-travel/travel-english.html"><div class="landing-path-content"><h3>Travel English</h3><p>Prepare for airports, hotels and everyday travel.</p></div></a>
+              <a class="landing-path-card" data-level="beginner" href="vocabulary/beginner/beginner-vocabulary.html"><div class="landing-path-content"><h3>Beginner vocabulary</h3><p>Learn everyday words and practise using them.</p></div></a>
+            </div>
+          </section>
+          <section class="progress-card dashboard-recent-card">
+            <div class="progress-section-title">
+              <h2>Recent activity</h2>
+            </div>
+            <div id="recent-activity"></div>
+          </section>
+        </div>
+        <aside class="dashboard-sidebar" aria-label="Continue learning and view progress">
+          <section id="continue-learning" class="progress-card" aria-label="Continue learning"></section>
+          <section class="progress-card" aria-labelledby="dashboard-progress-heading">
+            <h2 id="dashboard-progress-heading">Your progress</h2>
+            <p><strong id="overall-percentage">0%</strong> &middot; <span id="overall-fraction">0/0 lessons completed</span></p>
+            <progress id="dashboard-progress-meter" max="100" value="0" aria-label="Overall lesson progress"></progress>
+            <dl>
+              <div><dt>Activities completed</dt><dd><strong id="activities-count">0</strong> out of <span id="total-activities">0</span></dd></div>
+              <div><dt>Practice days this week</dt><dd id="week-days">0</dd></div>
+              <div><dt>Practice days this month</dt><dd id="month-days">0</dd></div>
+            </dl>
+          </section>
+          <section class="progress-card progress-summary">
+            <div class="progress-section-title">
+              <h2>Progress by Category</h2>
+            </div>
+            <div id="category-progress" class="progress-summary-section"></div>
+          </section>
+        </aside>
+        <div class="dashboard-management">
+          <section class="progress-card dashboard-settings-card">
+            <details class="progress-settings">
+              <summary>Import older answers</summary>
+              <p>If you used this browser before account saving was available, you can add those answers to your account.</p>
+              <button id="import-old-progress" class="progress-import-button" hidden>Import old browser answers</button>
+            </details>
+          </section>
+          <section class="progress-card danger-zone">
+            <h2>Reset Progress</h2>
+            <p>If you want to start fresh, you can delete and reset all your progress data. This action cannot be undone.</p>
+            <button id="reset-progress" class="reset-button">Reset All Progress</button>
+          </section>
+        </div>
       </div>
     </main>
   </div>
@@ -250,7 +228,7 @@
   <script src="js/website-lesson.js" defer></script>
   <script src="js/core.js" defer></script>
   <script src="js/progress-tracking-module.js" defer></script>
-  <script src="js/my-progress.js?v=20261019-dashboard" defer></script>
+  <script src="js/my-progress.js?v=dashboard-sidebar" defer></script>
   <script src="js/student-assignments.js" defer></script>
   <script src="js/student-dashboard.js?v=shared-assignments" defer></script>
 </body>
