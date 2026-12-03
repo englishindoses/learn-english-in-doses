@@ -33,7 +33,7 @@ window.WebsiteLessonCatalog = [
       {
         "id": "dropdown-quantifiers",
         "type": "dropdown",
-        "total": 6
+        "total": 8
       },
       {
         "id": "mcq",
