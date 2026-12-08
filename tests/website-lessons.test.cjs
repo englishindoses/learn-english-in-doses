@@ -121,7 +121,50 @@ for (const filename of selected) test(`answers, completion and restoration: ${fi
         const value = second.w.WebsiteLesson.snapshot(state);
         assert.equal(value.answered, spec.total, `${spec.id}: restored answers`);
       }
+      const button = second.w.document.querySelector('.website-lesson-completion button');
+      const message = second.w.document.querySelector('.website-lesson-completion [role="status"]');
+      assert.equal(button.textContent, 'Mark as incomplete');
+      assert.equal(message.textContent, 'Well done! You’ve completed this lesson.');
+      button.click();
+      assert.equal(message.textContent, '');
+      assert.equal(second.p.summary().lessons.find(l => l.path === filename).complete, false);
+      await second.p.flush();
     } finally { second.dom.window.close(); }
+  } finally { first.dom.window.close(); }
+});
+
+test('the lesson button reverses manual and automatic completion', async () => {
+  const filename = examples[0];
+  const first = await page(filename);
+  try {
+    const button = first.w.document.querySelector('.website-lesson-completion button');
+    const message = first.w.document.querySelector('.website-lesson-completion [role="status"]');
+    assert.equal(button.textContent, 'Mark as complete');
+    assert.equal(message.textContent, '');
+    button.click();
+    assert.equal(button.textContent, 'Mark as incomplete');
+    assert.equal(message.textContent, 'Well done! You’ve completed this lesson.');
+    button.click();
+    assert.equal(button.textContent, 'Mark as complete');
+    assert.equal(message.textContent, '');
+
+    button.click();
+    const lesson = first.w.WebsiteLessonCatalog.find(l => l.path === filename);
+    for (const spec of lesson.activities) fill(first.w, spec);
+    await wait(160);
+    const activities = first.p.getData().lessons[filename].activities;
+    assert.ok(lesson.activities.every(spec => activities[spec.id]?.completed));
+    button.click();
+    await first.p.flush();
+    const reopened = await page(filename, first.p.getData());
+    try {
+      const reopenedButton = reopened.w.document.querySelector('.website-lesson-completion button');
+      assert.equal(reopenedButton.textContent, 'Mark as complete');
+      assert.equal(JSON.stringify(reopened.p.getData().lessons[filename].activities), JSON.stringify(activities));
+      reopenedButton.click();
+      assert.equal(reopenedButton.textContent, 'Mark as incomplete');
+      await reopened.p.flush();
+    } finally { reopened.dom.window.close(); }
   } finally { first.dom.window.close(); }
 });
 

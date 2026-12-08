@@ -170,7 +170,8 @@
   }
 
   function setLessonCompletion(path, complete) {
-    if (!uid || !loaded || !path.startsWith('students/') || typeof complete !== 'boolean') return;
+    if (!uid || !loaded || typeof complete !== 'boolean') return;
+    if (!path.startsWith('students/') && !(global.WebsiteLessonCatalog || []).some(l => l.path === path)) return;
     queue.completionOverrides ||= {};
     queue.completionOverrides[path] = complete;
     data = merge(data, queue); status = 'pending'; persist(); emit(); schedule();

@@ -234,8 +234,13 @@
     completeButton.type = 'button'; completeButton.className = 'check-btn';
     const completeStatus = document.createElement('p'); completeStatus.setAttribute('role', 'status');
     completeButton.addEventListener('click', () => {
+      const complete = progress.summary().lessons.find(l => l.path === path)?.complete;
       for (const state of states.values()) save(state);
-      progress.completeLesson(path);
+      if (complete) {
+        progress.setLessonCompletion(path, false);
+      } else {
+        progress.completeLesson(path);
+      }
     });
     completion.append(completeButton, completeStatus);
     document.querySelector('main')?.append(completion);
@@ -244,9 +249,15 @@
       updateNotice(notice, text); retry.hidden = summary.status !== 'error';
       const waiting = summary.status === 'loading';
       const complete = summary.lessons.find(l => l.path === path)?.complete;
-      completeButton.textContent = complete ? 'Completed ?' : 'Mark as complete';
-      completeButton.disabled = complete || !summary.uid || waiting;
-      completeStatus.textContent = !summary.uid && !waiting ? 'Log in to save lesson completion.' : '';
+      completeButton.textContent = complete ? 'Mark as incomplete' : 'Mark as complete';
+      completeButton.disabled = !summary.uid || waiting;
+      let message = '';
+      if (complete) {
+        message = 'Well done! You’ve completed this lesson.';
+      } else if (!summary.uid && !waiting) {
+        message = 'Log in to save lesson completion.';
+      }
+      if (completeStatus.textContent !== message) completeStatus.textContent = message;
       for (const state of states.values()) {
         state.node.inert = waiting;
         const check = checkButton(state); if (check) check.disabled = waiting;
