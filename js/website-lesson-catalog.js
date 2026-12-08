@@ -41,7 +41,7 @@ window.WebsiteLessonCatalog = [
         "total": 10
       }
     ],
-    "next": null,
+    "next": "grammar/advanced/noun-phrases-articles-review.html",
     "course": "Grammar — Advanced"
   },
   {
@@ -432,6 +432,24 @@ window.WebsiteLessonCatalog = [
       }
     ],
     "next": "grammar/advanced/nominal-clauses-review.html",
+    "course": "Grammar — Advanced"
+  },
+  {
+    "path": "grammar/advanced/noun-phrases-articles-review.html",
+    "title": "Noun Phrases & Articles Review",
+    "activities": [
+      {
+        "id": "dropdown-revision",
+        "type": "dropdown",
+        "total": 8
+      },
+      {
+        "id": "mcq",
+        "type": "mcq",
+        "total": 10
+      }
+    ],
+    "next": null,
     "course": "Grammar — Advanced"
   },
   {
