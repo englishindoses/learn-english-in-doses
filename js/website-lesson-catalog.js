@@ -135,6 +135,24 @@ window.WebsiteLessonCatalog = [
     "course": "Grammar — Advanced"
   },
   {
+    "path": "grammar/advanced/compound-adjectives.html",
+    "title": "Compound Adjectives",
+    "activities": [
+      {
+        "id": "gap-fill",
+        "type": "gap",
+        "total": 7
+      },
+      {
+        "id": "mcq",
+        "type": "mcq",
+        "total": 10
+      }
+    ],
+    "next": null,
+    "course": "Grammar — Advanced"
+  },
+  {
     "path": "grammar/advanced/compound-nouns.html",
     "title": "Compound Nouns — Part 1",
     "activities": [
@@ -449,7 +467,7 @@ window.WebsiteLessonCatalog = [
         "total": 10
       }
     ],
-    "next": null,
+    "next": "grammar/advanced/compound-adjectives.html",
     "course": "Grammar — Advanced"
   },
   {

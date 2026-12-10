@@ -147,6 +147,17 @@ const GapFillModule = (function() {
           //   feedback.className = 'feedback incorrect';
           // }
         }
+
+        const question = input.closest('.question');
+        const feedback = question?.querySelector('.feedback');
+        const message = question?.querySelector(isCorrect
+          ? 'template[data-gap-correct]'
+          : 'template[data-gap-incorrect]');
+        if (feedback && message) {
+          feedback.replaceChildren(message.content.cloneNode(true));
+          feedback.classList.toggle('correct', isCorrect);
+          feedback.classList.toggle('incorrect-answer', !isCorrect);
+        }
       });
       
       // Show score
@@ -190,6 +201,13 @@ const GapFillModule = (function() {
         input.classList.remove('correct', 'incorrect');
       });
       
+      container.querySelectorAll('template[data-gap-correct]').forEach(message => {
+        const feedback = message.closest('.question')?.querySelector('.feedback');
+        if (!feedback) return;
+        feedback.replaceChildren();
+        feedback.classList.remove('correct', 'incorrect-answer');
+      });
+
       // Clear feedback - commented out as feedback divs removed from HTML
       // container.querySelectorAll('.feedback').forEach(feedback => {
       //   feedback.textContent = '';
