@@ -18,16 +18,8 @@ function node(tag, text, className) {
 }
 
 async function readCourse(course) {
-  const url = new URL(course, root);
-  const response = await fetch(url);
-  if (!response.ok) throw new Error('Assigned course could not load');
-  const page = new DOMParser().parseFromString(await response.text(), 'text/html');
-  return [...page.querySelectorAll('#student-lesson-list [data-lesson-status]')].map(marker => {
-    const link = marker.closest('li').querySelector('a');
-    const href = new URL(link.getAttribute('href'), url);
-    const path = decodeURIComponent(href.pathname).slice(root.pathname.length);
-    return { href, path, title: link.textContent.trim(), activities: catalog.get(path)?.activities || [] };
-  });
+  const lessons = await window.readStudentCourse(course, root);
+  return lessons.map(lesson => ({ ...lesson, activities: catalog.get(lesson.path)?.activities || [] }));
 }
 
 function lessonScore(saved, activities) {

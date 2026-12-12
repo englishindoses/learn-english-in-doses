@@ -2,30 +2,61 @@
 document.addEventListener('DOMContentLoaded', function () {
   const progress = window.WebsiteProgress;
   const assignmentEmpty = document.getElementById('dashboard-assignment-empty');
-  const hbLink = document.getElementById('dashboard-assignment-hb');
+  const assignment = document.getElementById('dashboard-assignment');
+  const indexLink = document.getElementById('dashboard-lesson-index');
+  const currentLesson = document.getElementById('dashboard-current-lesson');
   let assignmentUid;
+  let assignmentRequest = 0;
+  let courseLessons = [];
 
   async function showAssignment(uid) {
     assignmentUid = uid;
-    hbLink.hidden = true;
+    const request = ++assignmentRequest;
+    courseLessons = [];
+    assignment.hidden = true;
+    indexLink.removeAttribute('href');
     assignmentEmpty.hidden = false;
-    if (!uid || !window.crypto?.subtle) return;
+    if (!uid) return;
 
     try {
       const course = await window.findStudentCourse(uid);
-      if (uid !== assignmentUid) return;
-      if (course) {
-        hbLink.hidden = false;
-        assignmentEmpty.hidden = true;
-      }
+      if (request !== assignmentRequest || !course) return;
+      const root = window.WebsiteLesson.root;
+      indexLink.href = new URL(course, root).href;
+      assignment.hidden = false;
+      assignmentEmpty.hidden = true;
+      const lessons = await window.readStudentCourse(course, root);
+      if (request !== assignmentRequest) return;
+      courseLessons = lessons;
+      renderCurrentLesson(progress.summary());
     } catch (error) {
-      console.warn('Could not check the personal lesson assignment.', error);
+      console.warn('Could not load the personal lesson assignment.', error);
     }
+  }
+
+  function renderCurrentLesson(summary) {
+    currentLesson.replaceChildren();
+    currentLesson.hidden = !courseLessons.length || ['loading', 'error'].includes(summary.status);
+    if (currentLesson.hidden) return;
+    const incomplete = courseLessons.filter(lesson => {
+      const state = summary.lessons.find(item => item.path === lesson.path);
+      return !(state?.complete ?? progress.getLessonCompletion(lesson.path));
+    });
+    const lesson = incomplete.find(item => item.path === summary.last?.path) || incomplete[0];
+    if (!lesson) {
+      currentLesson.textContent = 'All lessons and worksheets completed.';
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = lesson.href;
+    link.textContent = lesson.title;
+    currentLesson.append('Current lesson — ', link);
   }
 
   function render() {
     const summary = progress.summary();
     if (summary.uid !== assignmentUid) showAssignment(summary.uid);
+    renderCurrentLesson(summary);
     const name = window.WebsiteStudent?.firstName;
     document.getElementById('dashboard-greeting').textContent = summary.uid && name ? `Welcome, ${name}!` : 'My Dashboard';
     const container = document.getElementById('dashboard-lessons');

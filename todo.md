@@ -92,10 +92,9 @@ Roughly in the order I'd tackle them.
 
 Planned 10 October 2026. When a private student logs in, their account menu shows a **My lessons** link to their own folder in `students/`. Other students see their own link, or no link at all. The pages are not secret: anyone with the address can still open them, and that is fine.
 
-- [ ] **A list in `js/account.js` matching students to folders.** Use each student's Firebase **User UID**, not their email, so no email addresses appear in the site's code. It works whether they log in with Google or a username. First entry: Hebert → `students/hb/`.
+- [x] **Match confirmed accounts to student folders.** `js/student-assignments.js` maps Firebase UID fingerprints to the HB course. The student dashboard and Teacher Progress use this mapping.
 - [ ] **Show My lessons in the account menu** (beside My Progress and Practice app) only when the signed-in user is on the list.
-- [x] **HB student landing page** at `students/hb/index.html`: all six lessons/worksheets in order, scoped interactive progress and continuation, plus links back from HTML lessons. Implemented 14 November 2026. Reuse the shared `js/student-lessons.js` and dashboard styles for future students. Automatic account routing still needs the student UID.
-- [ ] **Get Hebert's User UID.** He logs in to the website once, then copy it from the Firebase console: project `english-in-doses` → Authentication → Users → User UID column.
+- [x] **HB lesson index** at `students/hb/index.html`: seven lessons and worksheets in order, with completion checkboxes and online practice progress. Assigned accounts see the current lesson and a link to the index on their dashboard.
 - [ ] **Check the Firebase database rules** so each signed-in user can only read and write their own data. A UID on its own gives nobody access to an account, but loose rules would let someone who knows it see or change that student's saved data.
 
 Adding a student later: one line in the list, plus their folder and index page.

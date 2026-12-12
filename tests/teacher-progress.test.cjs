@@ -13,6 +13,7 @@ test('teacher sees assigned lessons, one lesson score and classroom completion',
   try {
     w.eval(read('js/website-lesson-catalog.js'));
     w.eval(read('js/website-progress.js'));
+    w.eval(read('js/student-assignments.js'));
     const course = 'students/hb/index.html';
     const path = 'students/hb/4-past-simple.html';
     const [first, second] = w.WebsiteLessonCatalog.find(lesson => lesson.path === path).activities;

@@ -12,4 +12,17 @@
     const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
     return hbUidHashes.has(hash) ? 'students/hb/index.html' : null;
   };
+
+  window.readStudentCourse = async function (course, root) {
+    const url = new URL(course, root);
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('Assigned course could not load');
+    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+    return [...page.querySelectorAll('#student-lesson-list [data-lesson-status]')].map(marker => {
+      const link = marker.closest('li').querySelector('a');
+      const href = new URL(link.getAttribute('href'), url);
+      const path = decodeURIComponent(href.pathname).slice(root.pathname.length);
+      return { href, path, title: link.textContent.trim() };
+    });
+  };
 })();

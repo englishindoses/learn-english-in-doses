@@ -6,7 +6,7 @@ The lesson website saves progress for signed-in students. The Extra Practice app
 
 `student-dashboard.html` is the landing page after Google or username sign-in. Home always opens the public homepage, even when already signed in, and opening a lesson keeps that lesson open. **My Dashboard** is available in the account menu. `js/student-dashboard.js` adds the confirmed student's greeting and started lessons, while `js/my-progress.js` supplies the shared progress and continuation sections.
 
-New students can browse five public courses immediately. My Lessons shows personal course links for assigned accounts and an empty state for other students. The dashboard is hidden until an account is confirmed; signing out clears its student content.
+New students can browse five public courses immediately. My Lessons shows the assigned course index and current lesson for assigned accounts, with an empty state for other students. The current lesson is the last lesson worked on if it belongs to the assigned course and is unfinished. Otherwise it is the first unfinished lesson or worksheet in the index. The dashboard is hidden until an account is confirmed; signing out clears its student content.
 
 The dashboard uses the available screen width, with progress cards, a continuation panel and a responsive course grid. Its layout is in `css/student-dashboard.css`, scoped to `body.student-dashboard`. Keep lesson widths in the existing stylesheets and footer rules in `css/footer.css`; do not add inline styling to dashboard HTML.
 

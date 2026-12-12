@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const heading = document.createElement('h2');
     const readyToRevise = lessons.every(lesson => lesson.complete);
     if (!readyToRevise) entries.find(entry => entry.path === next.path)?.link.setAttribute('aria-current', 'true');
-    heading.textContent = readyToRevise ? 'Ready to revise?' : 'Your next lesson';
+    heading.textContent = readyToRevise ? 'Ready to revise?' : 'Your next online practice';
     const description = document.createElement('p');
     description.textContent = next.title;
     const link = document.createElement('a');

@@ -290,6 +290,32 @@ test('Block A revision accepts its answer key, scores each activity and restarts
 });
 
 
+test('assigned dashboard follows the HB index and clears it when the account changes', async () => {
+  const result = await page('student-dashboard.html');
+  try {
+    const { w, p } = result;
+    const doc = w.document;
+    const course = 'students/hb/index.html';
+    w.findStudentCourse = async uid => uid === 'assigned' ? course : null;
+    w.fetch = async url => fetchLocal(url.href);
+    await p.activate('assigned', { read: async () => p.empty() });
+    await wait(15);
+    const current = doc.getElementById('dashboard-current-lesson');
+    assert.ok(doc.getElementById('dashboard-lesson-index').href.endsWith(course));
+    assert.ok(current.querySelector('a').href.endsWith('/1-auxiliary-rule-worksheet.html'));
+    p.setLessonCompletion('students/hb/1-auxiliary-rule-worksheet.html', true);
+    assert.ok(current.querySelector('a').href.endsWith('/2-present-simple-questions-do-does-worksheet.pdf'));
+    for (const lesson of await w.readStudentCourse(course, w.WebsiteLesson.root)) {
+      p.setLessonCompletion(lesson.path, true);
+    }
+    assert.equal(current.textContent, 'All lessons and worksheets completed.');
+    await p.activate(null, null);
+    assert.equal(doc.getElementById('dashboard-assignment').hidden, true);
+    assert.equal(current.textContent, '');
+    assert.deepEqual(result.errors, []);
+  } finally { result.dom.window.close(); }
+});
+
 test('HB landing lists every lesson before sign-in and clears account progress on sign-out', async () => {
   const result = await page('students/hb/index.html');
   try {
